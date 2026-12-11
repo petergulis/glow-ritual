@@ -298,7 +298,16 @@ export function ProductAdd() {
         }}
       >
         <Field label={t("searchName")}>
-          <TextInput value={query} onChange={(event) => setQuery(event.target.value)} />
+          <TextInput
+            type="search"
+            inputMode="search"
+            enterKeyHint="search"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
         </Field>
         <PrimaryButton type="submit" disabled={busy || query.trim().length < 2}>
           {t("search")}
@@ -313,7 +322,16 @@ export function ProductAdd() {
         }}
       >
         <Field label={t("barcode")}>
-          <TextInput inputMode="numeric" value={code} onChange={(event) => setCode(event.target.value)} />
+          <TextInput
+            type="text"
+            inputMode="numeric"
+            enterKeyHint="go"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+          />
         </Field>
         <PrimaryButton type="submit" disabled={busy || code.replace(/\D/g, "").length < 6}>
           {t("findCode")}
@@ -387,18 +405,31 @@ export function ProductAdd() {
           <h2 className="font-serif text-lg">{t("labelEntry")}</h2>
           <Field label={t("nameFromPack")}>
             <TextInput
+              type="text"
+              inputMode="text"
+              enterKeyHint="next"
+              autoCapitalize="words"
               value={draft.name}
               onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
             />
           </Field>
           <Field label={t("brandOptional")}>
             <TextInput
+              type="text"
+              inputMode="text"
+              enterKeyHint="next"
+              autoCapitalize="words"
               value={draft.brand}
               onChange={(event) => setDraft((prev) => ({ ...prev, brand: event.target.value }))}
             />
           </Field>
           <Field label={t("ingredients")}>
             <TextArea
+              inputMode="text"
+              enterKeyHint="done"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
               value={draft.ingredientsText}
               onChange={(event) =>
                 setDraft((prev) => ({
