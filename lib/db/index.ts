@@ -10,6 +10,9 @@ export type RoutineCompletion = {
   updatedAt: string;
 };
 
+export type ProductSource = "open-beauty-facts" | "label" | "mixed";
+export type IngredientsSource = "catalog" | "label-ocr" | "label-typed" | "none";
+
 export type ProductRecord = {
   id: string;
   barcode?: string;
@@ -22,7 +25,8 @@ export type ProductRecord = {
   fragranceCaution: boolean;
   personalNote?: string;
   addedAt: string;
-  source: "open-beauty-facts" | "label";
+  source: ProductSource;
+  ingredientsSource?: IngredientsSource;
 };
 
 export type StepLink = {

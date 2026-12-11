@@ -91,8 +91,17 @@ export function ProductDetail({ id }: { id: string }) {
         <img src={product.image} alt="" className="mt-4 h-40 w-full rounded-2xl object-contain bg-paper" />
       ) : null}
       <div className="mt-4">
-        <Notice>{product.source === "label" ? t("sourceLabel") : t("sourceObf")}</Notice>
+        <Notice>
+          {product.source === "label"
+            ? t("sourceLabel")
+            : product.source === "mixed"
+              ? t("sourceMixed")
+              : t("sourceObf")}
+        </Notice>
       </div>
+      {product.ingredientsSource === "label-ocr" ? (
+        <p className="mt-3 text-sm leading-5 text-muted">{t("ingredientsFromOcr")}</p>
+      ) : null}
       {product.fragranceCaution ? (
         <p className="mt-3 text-sm leading-5">{t("fragranceCaution")}</p>
       ) : null}
