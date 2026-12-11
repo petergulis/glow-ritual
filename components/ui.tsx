@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cloneElement, isValidElement, useId } from "react";
 
 export function Screen({
   children,
@@ -70,32 +71,76 @@ export function QuietButton({
 export function Field({
   label,
   children,
+  htmlFor,
 }: {
   label: string;
   children: React.ReactNode;
+  htmlFor?: string;
 }) {
+  const autoId = useId();
+  const id = htmlFor ?? autoId;
   return (
-    <label className="block">
-      <span className="mb-1 block text-xs tracking-[0.08em] text-muted uppercase">{label}</span>
-      {children}
-    </label>
+    <div className="block">
+      <label htmlFor={id} className="mb-1 block text-xs tracking-[0.08em] text-muted uppercase">
+        {label}
+      </label>
+      <FieldControlId id={id}>{children}</FieldControlId>
+    </div>
   );
 }
 
-export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
+function FieldControlId({ id, children }: { id: string; children: React.ReactNode }) {
+  if (isValidElement<{ id?: string }>(children) && children.props.id == null) {
+    return cloneElement(children, { id });
+  }
+  return <>{children}</>;
+}
+
+export function TextInput({
+  type = "text",
+  inputMode,
+  enterKeyHint,
+  autoCapitalize,
+  autoCorrect,
+  spellCheck,
+  autoComplete = "off",
+  className = "",
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`min-h-11 w-full rounded-xl border border-line-strong bg-paper px-3 text-base text-ink ${props.className ?? ""}`}
+      type={type}
+      inputMode={inputMode}
+      enterKeyHint={enterKeyHint}
+      autoCapitalize={autoCapitalize}
+      autoCorrect={autoCorrect}
+      spellCheck={spellCheck}
+      autoComplete={autoComplete}
+      // 16px floor keeps iOS from zooming and helps soft-keyboard presentation.
+      className={`min-h-11 w-full rounded-xl border border-line-strong bg-paper px-3 text-base text-ink ${className}`}
     />
   );
 }
 
-export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function TextArea({
+  enterKeyHint,
+  autoCapitalize = "sentences",
+  autoCorrect = "on",
+  spellCheck = true,
+  autoComplete = "off",
+  className = "",
+  ...props
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
       {...props}
-      className={`min-h-28 w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-base text-ink ${props.className ?? ""}`}
+      enterKeyHint={enterKeyHint}
+      autoCapitalize={autoCapitalize}
+      autoCorrect={autoCorrect}
+      spellCheck={spellCheck}
+      autoComplete={autoComplete}
+      className={`min-h-28 w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-base text-ink ${className}`}
     />
   );
 }
