@@ -9,10 +9,16 @@ export type NormalizedProduct = {
   ingredientsText?: string;
   categories?: string;
   fragranceCaution: boolean;
+  hasIngredients: boolean;
+  completeness?: number;
 };
 
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+export function hasFragranceCaution(ingredients?: string) {
+  return ingredients ? FRAGRANCE.test(ingredients) : false;
 }
 
 export function normalizeObfProduct(raw: Record<string, unknown>): NormalizedProduct | null {
@@ -22,6 +28,10 @@ export function normalizeObfProduct(raw: Record<string, unknown>): NormalizedPro
   if (!name && !brand && !code) return null;
   const ingredients =
     text(raw.ingredients_text) || text(raw.ingredients_text_en) || text(raw.ingredients_text_sk);
+  const completeness =
+    typeof raw.completeness === "number" && Number.isFinite(raw.completeness)
+      ? raw.completeness
+      : undefined;
   return {
     code,
     name,
@@ -29,6 +39,8 @@ export function normalizeObfProduct(raw: Record<string, unknown>): NormalizedPro
     image: text(raw.image_front_small_url) || text(raw.image_front_url) || undefined,
     ingredientsText: ingredients || undefined,
     categories: text(raw.categories) || undefined,
-    fragranceCaution: ingredients ? FRAGRANCE.test(ingredients) : false,
+    fragranceCaution: hasFragranceCaution(ingredients || undefined),
+    hasIngredients: Boolean(ingredients),
+    completeness,
   };
 }
