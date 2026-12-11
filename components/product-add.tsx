@@ -209,7 +209,8 @@ export function ProductAdd() {
               className="rounded-2xl border border-line-strong bg-paper px-4 py-3 text-left"
               onClick={() => void saveHit(hit, "open-beauty-facts")}
             >
-              <p className="font-serif text-lg">{hit.name || hit.brand}</p>
+              <p className="text-[10px] tracking-[0.12em] text-rose-deep uppercase">{t("toConfirm")}</p>
+              <p className="mt-1 font-serif text-lg">{hit.name || hit.brand}</p>
               <p className="text-sm text-muted">{hit.brand}</p>
               <p className="mt-2 text-sm text-sage-deep">{t("saveToMine")}</p>
             </button>
