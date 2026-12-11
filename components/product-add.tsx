@@ -1,10 +1,12 @@
 "use client";
 
+import { IngredientsCrop } from "@/components/ingredients-crop";
 import { BackLink, Field, Notice, PrimaryButton, QuietButton, Screen, TextArea, TextInput } from "@/components/ui";
 import { getDb, type IngredientsSource, type ProductRecord, type ProductSource } from "@/lib/db";
 import { useI18n } from "@/lib/i18n/context";
 import { hasFragranceCaution, type NormalizedProduct } from "@/lib/products/normalize";
 import { disposeIngredientsOcr, recognizeIngredients } from "@/lib/products/ocr-ingredients";
+import type { NormalizedCrop } from "@/lib/products/ocr-preprocess";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -48,6 +50,7 @@ export function ProductAdd() {
   const [busy, setBusy] = useState(false);
   const [ocrBusy, setOcrBusy] = useState(false);
   const [ocrNote, setOcrNote] = useState("");
+  const [cropFile, setCropFile] = useState<File | null>(null);
 
   useEffect(() => {
     return () => {
@@ -224,12 +227,12 @@ export function ProductAdd() {
     }
   }
 
-  async function runOcr(file: File) {
+  async function runOcr(file: File, crop: NormalizedCrop) {
     setOcrBusy(true);
     setOcrNote("");
     setError("");
     try {
-      const result = await recognizeIngredients(file);
+      const result = await recognizeIngredients(file, crop);
       if (!result.text) {
         setError(t("ocrEmpty"));
         return;
@@ -239,6 +242,7 @@ export function ProductAdd() {
         ingredientsText: result.text,
         ingredientsSource: "label-ocr",
       }));
+      setCropFile(null);
       setOcrNote(t("ocrHint"));
     } catch {
       setError(t("ocrFailed"));
@@ -415,19 +419,38 @@ export function ProductAdd() {
             className="hidden"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) void runOcr(file);
+              if (file) {
+                setError("");
+                setOcrNote("");
+                setCropFile(file);
+              }
+              if (fileRef.current) fileRef.current.value = "";
             }}
           />
-          <QuietButton
-            type="button"
-            onClick={() => {
-              if (!ocrBusy) fileRef.current?.click();
-            }}
-          >
-            {ocrBusy ? t("ocrWorking") : t("scanIngredients")}
-          </QuietButton>
+          {!cropFile ? (
+            <QuietButton
+              type="button"
+              onClick={() => {
+                if (!ocrBusy) fileRef.current?.click();
+              }}
+            >
+              {ocrBusy ? t("ocrWorking") : t("scanIngredients")}
+            </QuietButton>
+          ) : (
+            <IngredientsCrop
+              file={cropFile}
+              busy={ocrBusy}
+              title={t("cropIngredientsTitle")}
+              hint={t("cropIngredientsHint")}
+              confirmLabel={ocrBusy ? t("ocrWorking") : t("readIngredients")}
+              cancelLabel={t("cancel")}
+              onCancel={() => setCropFile(null)}
+              onConfirm={(crop) => void runOcr(cropFile, crop)}
+            />
+          )}
           {ocrNote ? <p className="text-sm text-muted">{ocrNote}</p> : null}
           <p className="text-sm leading-5 text-muted">{t("ocrPrivacy")}</p>
+          <p className="text-sm leading-5 text-muted">{t("ocrFocusHint")}</p>
           {draft.ingredientsText && hasFragranceCaution(draft.ingredientsText) ? (
             <p className="text-sm leading-5">{t("fragranceCaution")}</p>
           ) : null}

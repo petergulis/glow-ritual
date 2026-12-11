@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanupIngredientsText } from "../lib/products/cleanup-ingredients";
+import { cleanupIngredientsText, extractIngredientsSection } from "../lib/products/cleanup-ingredients";
 import { hasFragranceCaution, normalizeObfProduct } from "../lib/products/normalize";
 
 test("cleanup strips Ingredients prefix and joins hyphenated lines", () => {
@@ -16,6 +16,30 @@ test("cleanup strips Ingredients prefix and joins hyphenated lines", () => {
     cleanupIngredientsText("Aqua, Glyc-\nerin, Parfum"),
     "Aqua, Glycerin, Parfum",
   );
+});
+
+test("extract keeps only the ingredients block from a full label OCR", () => {
+  const raw = [
+    "GLOW CREAM 50 ml",
+    "Dermatologically tested",
+    "Ingredients: Aqua, Glycerin, Niacinamide, Parfum",
+    "Directions: Apply morning and evening",
+    "Made in France",
+  ].join("\n");
+  assert.equal(
+    extractIngredientsSection(raw),
+    "Aqua, Glycerin, Niacinamide, Parfum",
+  );
+  assert.equal(
+    cleanupIngredientsText(raw),
+    "Aqua, Glycerin, Niacinamide, Parfum",
+  );
+});
+
+test("extract recognizes Slovak zlozenie heading", () => {
+  const raw = "Denný krém\nZloženie: Aqua, Cetearyl Alcohol, Tocopherol\nUpozornenie: Len na vonkajšie použitie";
+  assert.match(cleanupIngredientsText(raw), /Aqua, Cetearyl Alcohol, Tocopherol/);
+  assert.doesNotMatch(cleanupIngredientsText(raw), /Upozornenie|Denný/);
 });
 
 test("normalize marks missing ingredients and fragrance from text only", () => {

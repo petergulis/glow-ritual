@@ -43,4 +43,4 @@ V Safari ťukni na Zdieľať, potom Pridať na plochu, a potvrď názov Glow Rit
 
 ## Produkty
 
-Názov a značka sa hľadajú v Open Beauty Facts podľa mena alebo čiarového kódu. Keď produkt v katalógu nie je, alebo nemá zloženie, doplníš údaje zo štítku — vrátane fotky zloženia. OCR beží v prehliadači (Tesseract.js); fotka štítku sa na server neposiela.
+Názov a značka sa hľadajú v Open Beauty Facts podľa mena alebo čiarového kódu. Keď produkt v katalógu nie je, alebo nemá zloženie, doplníš údaje zo štítku — vrátane fotky zloženia. Pred OCR vyberieš rám okolo INCI; text sa čistí na sekciu Ingredients/Zloženie. OCR beží v prehliadači (Tesseract.js); fotka štítku sa na server neposiela.
