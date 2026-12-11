@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --color-cream: #f7f3ec;
+  --color-paper: #fffcf7;
+  --color-ink: #39352f;
+  /* Spec token #8b8177 is about 3.5:1 on cream. Darkened for WCAG AA. */
+  --color-muted: #5e564e;
+  --color-sage: #a8b5a0;
+  --color-sage-deep: #5c7050;
+  --color-rose: #d8b8ad;
+  --color-rose-deep: #a67b70;
+  --color-gold: #b99a68;
+  --color-gold-deep: #8f7344;
+  --color-line: #e8e0d6;
+  --color-line-strong: #b7aa98;
+}
+
+@theme inline {
+  --color-cream: var(--color-cream);
+  --color-paper: var(--color-paper);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-sage: var(--color-sage);
+  --color-sage-deep: var(--color-sage-deep);
+  --color-rose: var(--color-rose);
+  --color-rose-deep: var(--color-rose-deep);
+  --color-gold: var(--color-gold);
+  --color-gold-deep: var(--color-gold-deep);
+  --color-line: var(--color-line);
+  --color-line-strong: var(--color-line-strong);
+  --font-sans: var(--font-outfit), "Avenir Next", "Segoe UI", sans-serif;
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Palatino, Georgia, serif;
+}
+
+html {
+  background: var(--color-cream);
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sage-deep);
+  outline-offset: 2px;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
